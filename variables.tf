@@ -46,6 +46,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.sentinel_alert_rule_ms_security_incidents : (
+        contains(["Azure Active Directory Identity Protection", "Azure Advanced Threat Protection", "Azure Security Center", "Azure Security Center for IoT", "Microsoft Cloud App Security", "Microsoft Defender Advanced Threat Protection", "Office 365 Advanced Threat Protection"], v.product_filter)
+      )
+    ])
+    error_message = "must be one of: Azure Active Directory Identity Protection, Azure Advanced Threat Protection, Azure Security Center, Azure Security Center for IoT, Microsoft Cloud App Security, Microsoft Defender Advanced Threat Protection, Office 365 Advanced Threat Protection"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_ms_security_incidents : (
+        alltrue([for x in v.severity_filter : contains(["High", "Informational", "Low", "Medium"], x)])
+      )
+    ])
+    error_message = "must be one of: High, Informational, Low, Medium"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_ms_security_incidents : (
         v.alert_rule_template_guid == null || (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", v.alert_rule_template_guid)))
       )
     ])
@@ -75,6 +91,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
