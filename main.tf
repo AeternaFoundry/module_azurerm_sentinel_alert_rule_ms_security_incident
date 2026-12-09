@@ -11,5 +11,15 @@ resource "azurerm_sentinel_alert_rule_ms_security_incident" "sentinel_alert_rule
   display_name_exclude_filter = each.value.display_name_exclude_filter
   display_name_filter         = each.value.display_name_filter
   enabled                     = each.value.enabled
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
