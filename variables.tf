@@ -49,6 +49,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.sentinel_alert_rule_ms_security_incidents : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.log_analytics_workspace_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_ms_security_incidents : (
         length(v.display_name) > 0
       )
     ])
@@ -60,7 +68,7 @@ EOT
         contains(["Azure Active Directory Identity Protection", "Azure Advanced Threat Protection", "Azure Security Center", "Azure Security Center for IoT", "Microsoft Cloud App Security", "Microsoft Defender Advanced Threat Protection", "Office 365 Advanced Threat Protection"], v.product_filter)
       )
     ])
-    error_message = "must be one of: Azure Active Directory Identity Protection, Azure Advanced Threat Protection, Azure Security Center, Azure Security Center for IoT, Microsoft Cloud App Security, Microsoft Defender Advanced Threat Protection, Office 365 Advanced Threat Protection"
+    error_message = "must be one of: \"Azure Active Directory Identity Protection\", \"Azure Advanced Threat Protection\", \"Azure Security Center\", \"Azure Security Center for IoT\", \"Microsoft Cloud App Security\", \"Microsoft Defender Advanced Threat Protection\", \"Office 365 Advanced Threat Protection\""
   }
   validation {
     condition = alltrue([
@@ -68,7 +76,7 @@ EOT
         alltrue([for x in v.severity_filter : contains(["High", "Informational", "Low", "Medium"], x)])
       )
     ])
-    error_message = "must be one of: High, Informational, Low, Medium"
+    error_message = "must be one of: \"High\", \"Informational\", \"Low\", \"Medium\""
   }
   validation {
     condition = alltrue([
@@ -102,6 +110,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
